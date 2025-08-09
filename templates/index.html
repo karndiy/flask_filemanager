@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File Manager</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>File Manager</h1>
+    <div class="user">
+      สวัสดี, {{ session.get('username') }} |
+      <a href="{{ url_for('change_password') }}">เปลี่ยนรหัสผ่าน</a> |
+      <a href="{{ url_for('logout') }}">ออกจากระบบ</a>
+    </div>
+  </header>
+
+  <section class="upload">
+    <form method="GET" action="{{ url_for('index') }}">
+      <input type="text" name="q" placeholder="ค้นหา..." value="{{ query }}">
+      <button type="submit">ค้นหา</button>
+    </form>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="text" name="remark" placeholder="หมายเหตุ">
+      <input type="file" name="files" multiple>
+      <button type="submit">อัปโหลด</button>
+    </form>
+    <a class="btn" href="{{ url_for('download_all') }}">📦 ดาวน์โหลดทั้งหมด (ZIP)</a>
+  </section>
+
+  <section class="list">
+    <h2>ไฟล์</h2>
+    <ul>
+    {% for f in files %}
+      <li>
+        <strong>{{ f.filename }}</strong>
+        <div class="meta">{{ f.remark or '' }} • {{ f.uploaded_at }}</div>
+        <div class="actions">
+          <a href="{{ url_for('download_file', file_id=f.id) }}">📥 ดาวน์โหลด</a>
+          <a href="{{ url_for('download_raw', filename=f.filename) }}">🔗 ไฟล์โดยตรง</a>
+          <form method="POST" action="{{ url_for('delete_file', file_id=f.id) }}" onsubmit="return confirm('ต้องการลบไฟล์หรือไม่?');" style="display:inline;">
+            <button type="submit">🗑 ลบ</button>
+          </form>
+        </div>
+      </li>
+    {% else %}
+      <li>ยังไม่มีไฟล์</li>
+    {% endfor %}
+    </ul>
+  </section>
+</div>
+</body>
+</html>
